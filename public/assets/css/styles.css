@@ -1,0 +1,43 @@
+.option-btn {
+  transition: all 0.2s;
+}
+
+.option-btn:hover {
+  background-color: #f8f9fa !important;
+}
+
+.option-btn.selected {
+  background-color: #cce5ff !important;
+  color: #004085 !important;
+  border-color: #b8daff !important;
+}
+
+.option-btn.revealed {
+  pointer-events: none;
+}
+
+.option-btn.correct {
+  background-color: #d4edda !important;
+  color: #155724 !important;
+  border-color: #c3e6cb !important;
+}
+
+.option-btn.incorrect {
+  background-color: #f8d7da !important;
+  color: #721c24 !important;
+  border-color: #f5c6cb !important;
+}
+
+.option-icon {
+  display: inline-block;
+  width: 1.2em;
+  text-align: center;
+}
+
+.feedback {
+  display: none;
+}
+
+.feedback.show {
+  display: block;
+}
