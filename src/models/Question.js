@@ -14,7 +14,7 @@ const OptionSchema = new Schema({
     trim: true
   }
 }, {
-  _id: false // não cria _id para subdocumentos
+  _id: false
 });
 
 const QuestionSchema = new Schema({
@@ -74,11 +74,10 @@ const QuestionSchema = new Schema({
     default: Date.now
   }
 }, {
-  timestamps: true, // atualiza automaticamente createdAt e updatedAt
-  collection: 'questions' // nome da coleção no MongoDB
+  timestamps: true,
+  collection: 'questions'
 });
 
-// Middleware para atualizar `updatedAt` antes de salvar
 QuestionSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
   next();

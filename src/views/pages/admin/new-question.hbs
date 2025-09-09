@@ -1,0 +1,106 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white">
+        <h4 class="mb-0">📝 Nova Questão</h4>
+      </div>
+      <div class="card-body">
+        <form action="/admin/questions" method="POST">
+          <div class="mb-3">
+            <label for="question" class="form-label">Enunciado da Questão *</label>
+            <textarea 
+              class="form-control" 
+              id="question" 
+              name="question" 
+              rows="3" 
+              required></textarea>
+          </div>
+
+          <h5 class="mt-4 mb-3">Alternativas</h5>
+
+          <div class="input-group mb-3">
+            <span class="input-group-text bg-primary text-white">A</span>
+            <input type="text" class="form-control" name="optionA" required placeholder="Texto da alternativa A">
+          </div>
+          <div class="input-group mb-3">
+            <span class="input-group-text bg-primary text-white">B</span>
+            <input type="text" class="form-control" name="optionB" required placeholder="Texto da alternativa B">
+          </div>
+          <div class="input-group mb-3">
+            <span class="input-group-text bg-primary text-white">C</span>
+            <input type="text" class="form-control" name="optionC" required placeholder="Texto da alternativa C">
+          </div>
+          <div class="input-group mb-3">
+            <span class="input-group-text bg-primary text-white">D</span>
+            <input type="text" class="form-control" name="optionD" required placeholder="Texto da alternativa D">
+          </div>
+          <div class="input-group mb-3">
+            <span class="input-group-text bg-primary text-white">E</span>
+            <input type="text" class="form-control" name="optionE" required placeholder="Texto da alternativa E">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Resposta Correta *</label>
+            <div class="d-flex gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="correctAnswer" value="A" id="correctA" required>
+                <label class="form-check-label" for="correctA">A</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="correctAnswer" value="B" id="correctB">
+                <label class="form-check-label" for="correctB">B</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="correctAnswer" value="C" id="correctC">
+                <label class="form-check-label" for="correctC">C</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="correctAnswer" value="D" id="correctD">
+                <label class="form-check-label" for="correctD">D</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="correctAnswer" value="E" id="correctE">
+                <label class="form-check-label" for="correctE">E</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="explanation" class="form-label">Explicação *</label>
+            <textarea 
+              class="form-control" 
+              id="explanation" 
+              name="explanation" 
+              rows="3" 
+              required></textarea>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="category" class="form-label">Categoria</label>
+              <input type="text" class="form-control" id="category" name="category" value="Geral">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="difficulty" class="form-label">Dificuldade</label>
+              <select class="form-select" id="difficulty" name="difficulty">
+                <option value="Fácil">Fácil</option>
+                <option value="Médio" selected>Médio</option>
+                <option value="Difícil">Difícil</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="tags" class="form-label">Tags (separadas por vírgula)</label>
+            <input type="text" class="form-control" id="tags" name="tags" placeholder="ex: javascript, web, front-end">
+          </div>
+
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a href="/" class="btn btn-secondary me-md-2">Cancelar</a>
+            <button type="submit" class="btn btn-success">Salvar Questão</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
