@@ -53,56 +53,56 @@ app.use(express.static(path.join(__dirname, 'public', 'assets')));
 app.get('/', async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
-    const limit = 2; // 2 questões por página
+    const limit = 2;
     const skip = (page - 1) * limit;
 
     const totalQuestions = await Question.countDocuments({ isActive: true });
     const totalPages = Math.ceil(totalQuestions / limit);
 
-    // Evitar página inválida
+    // Força redirecionamento se página inválida
     if (page < 1) return res.redirect('/?page=1');
-    if (page > totalPages && totalPages > 0) return res.redirect(`/?page=${totalPages}`);
+    if (totalPages > 0 && page > totalPages) return res.redirect(`/?page=${totalPages}`);
 
     const quizData = await Question.find({ isActive: true })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
-      .lean();
+      .lean(); // ✅ Garante POJO para Handlebars
 
-    // Gerar array de páginas para exibir (ex: [7,8,9])
+    // Gera array inteligente de páginas [1, '...', 4, 5, 6, '...', 10]
     const pages = [];
-    const delta = 1; // quantas páginas antes e depois da atual
-    const rangeMin = Math.max(2, page - delta); // não inclui 1 aqui
-    const rangeMax = Math.min(totalPages - 1, page + delta); // não inclui última aqui
+    const delta = 1;
+    const left = page - delta;
+    const right = page + delta;
 
-    // Sempre incluir primeira página
+    // Primeira página sempre
     pages.push(1);
 
-    // "..." se houver gap no início
-    if (rangeMin > 2) pages.push('...');
+    // "..." no início, se necessário
+    if (left > 2) pages.push('...');
 
-    // Páginas do range
-    for (let i = rangeMin; i <= rangeMax; i++) {
+    // Páginas ao redor da atual
+    for (let i = Math.max(2, left); i <= Math.min(right, totalPages - 1); i++) {
       pages.push(i);
     }
 
-    // "..." se houver gap no final
-    if (rangeMax < totalPages - 1) pages.push('...');
+    // "..." no final, se necessário
+    if (right < totalPages - 1) pages.push('...');
 
-    // Sempre incluir última página
+    // Última página, se diferente da primeira
     if (totalPages > 1) pages.push(totalPages);
 
     res.render('home', {
       quiz: quizData,
       currentPage: page,
       totalPages,
-      pages, // array com [1, '...', 7, 8, 9, '...', 20] por exemplo
+      pages, // Array com páginas para exibir
       hasPrev: page > 1,
       hasNext: page < totalPages
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).send('Erro ao carregar questões.');
+    console.error('Erro na rota /:', err);
+    res.status(500).send('Erro interno do servidor.');
   }
 });
 
