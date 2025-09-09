@@ -34,10 +34,18 @@
   text-align: center;
 }
 
-.feedback {
-  display: none;
+.pagination .page-link {
+  min-width: 40px;
+  text-align: center;
 }
 
-.feedback.show {
-  display: block;
+.pagination .page-item.active .page-link {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.pagination .page-item.disabled .page-link {
+  color: #6c757d;
+  background-color: #fff;
+  border-color: #dee2e6;
 }

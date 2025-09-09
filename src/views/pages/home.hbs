@@ -1,87 +1,104 @@
 <div class="row justify-content-center">
   <div class="col-md-10">
+    <!-- Menu -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm rounded mb-4">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/">
+          <i class="bi bi-mortarboard-fill me-2"></i>Quiz App
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/">Início</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link btn btn-success btn-sm text-white" href="/admin/questions/new">
+                <i class="bi bi-plus-circle me-1"></i> Nova Questão
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
     <div class="text-center mb-4">
       <h1 class="display-5 fw-bold">📚 Quiz de Concursos</h1>
       <p class="lead">Selecione uma alternativa e clique em "Ver Resposta".</p>
     </div>
 
     {{#each quiz}}
-    <div class="card mb-4 shadow-sm" data-question-id="{{_id}}" data-correct="{{correctAnswer}}">
-      <div class="card-header bg-primary text-white">
-        <h5 class="mb-0">Questão {{@index}}: {{{question}}}</h5>
-        <small class="d-block mt-1">Categoria: {{category}} • Dificuldade: {{difficulty}}</small>
-      </div>
-      <div class="card-body">
-        <div class="options-container mb-3">
-          {{#each options}}
-          <div class="option-item mb-2">
-            <button class="btn btn-outline-secondary w-100 text-start option-btn" data-option-id="{{letter}}"
-              data-question-id="{{../_id}}">
-              <span class="option-icon me-2"></span>
-              <strong>{{letter}})</strong> {{{text}}}
-            </button>
-          </div>
-          {{/each}}
+      <div class="card mb-4 shadow-sm" data-question-id="{{_id}}" data-correct="{{correctAnswer}}">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Questão {{@index}}: {{{question}}}</h5>
+          <small class="d-block mt-1">Categoria: {{category}} • Dificuldade: {{difficulty}}</small>
         </div>
-
-        <button class="btn btn-info reveal-answer-btn" data-question-id="{{_id}}">
-          <i class="bi bi-eye me-1"></i> Ver Resposta
-        </button>
-
-        <!-- Feedback após revelar resposta -->
-        <div class="feedback mt-3" style="display: none;">
-          <div class="alert feedback-alert d-flex align-items-center">
-            <i class="bi feedback-icon me-2"></i>
-            <span class="feedback-text"></span>
+        <div class="card-body">
+          <div class="options-container mb-3">
+            {{#each options}}
+              <div class="option-item mb-2">
+                <button 
+                  class="btn btn-outline-secondary w-100 text-start option-btn" 
+                  data-option-id="{{letter}}"
+                  data-question-id="{{../_id}}">
+                  <span class="option-icon me-2"></span>
+                  <strong>{{letter}})</strong> {{{text}}}
+                </button>
+              </div>
+            {{/each}}
           </div>
-          <div class="alert alert-info">
-            <i class="bi bi-lightbulb me-2"></i>
-            <strong>Resposta correta: {{correctAnswer}}</strong><br>
-            {{{explanation}}}
+
+          <button class="btn btn-info reveal-answer-btn" data-question-id="{{_id}}">
+            <i class="bi bi-eye me-1"></i> Ver Resposta
+          </button>
+
+          <!-- Feedback -->
+          <div class="feedback mt-3" style="display: none;">
+            <div class="alert feedback-alert d-flex align-items-center">
+              <i class="bi feedback-icon me-2"></i>
+              <span class="feedback-text"></span>
+            </div>
+            <div class="alert alert-info">
+              <i class="bi bi-lightbulb me-2"></i>
+              <strong>Resposta correta: {{correctAnswer}}</strong><br>
+              {{{explanation}}}
+            </div>
           </div>
         </div>
       </div>
-    </div>
     {{/each}}
 
-    <!-- Paginação Avançada (já implementada anteriormente) -->
-
+    <!-- Paginação -->
     {{#if totalPages}}
-    <nav class="mt-5">
-      <ul class="pagination justify-content-center">
-        <!-- Primeira -->
-        <li class="page-item {{#unless hasPrev}}disabled{{/unless}}">
-          <a class="page-link" href="{{#if hasPrev}}/?page=1{{else}}javascript:void(0){{/if}}">&laquo;&laquo;</a>
-        </li>
-        <!-- Anterior -->
-        <li class="page-item {{#unless hasPrev}}disabled{{/unless}}">
-          <a class="page-link"
-            href="{{#if hasPrev}}/?page={{subtract currentPage 1}}{{else}}javascript:void(0){{/if}}">&laquo;</a>
-        </li>
+      <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+          <li class="page-item {{#unless hasPrev}}disabled{{/unless}}">
+            <a class="page-link" href="{{#if hasPrev}}/?page=1{{else}}javascript:void(0){{/if}}">&laquo;&laquo;</a>
+          </li>
+          <li class="page-item {{#unless hasPrev}}disabled{{/unless}}">
+            <a class="page-link" href="{{#if hasPrev}}/?page={{subtract currentPage 1}}{{else}}javascript:void(0){{/if}}">&laquo;</a>
+          </li>
 
-        <!-- Páginas -->
-        {{#each pages}}
-        {{#if (isEqual this '...')}}
-        <li class="page-item disabled"><span class="page-link">...</span></li>
-        {{else}}
-        <li class="page-item {{#if (isEqual this ../currentPage)}}active{{/if}}">
-          <a class="page-link" href="/?page={{this}}">{{this}}</a>
-        </li>
-        {{/if}}
-        {{/each}}
+          {{#each pages}}
+            {{#if (isEqual this '...')}}
+              <li class="page-item disabled"><span class="page-link">...</span></li>
+            {{else}}
+              <li class="page-item {{#if (isEqual this ../currentPage)}}active{{/if}}">
+                <a class="page-link" href="/?page={{this}}">{{this}}</a>
+              </li>
+            {{/if}}
+          {{/each}}
 
-        <!-- Próxima -->
-        <li class="page-item {{#unless ../hasNext}}disabled{{/unless}}">
-          <a class="page-link"
-            href="{{#if ../hasNext}}/?page={{add ../currentPage 1}}{{else}}javascript:void(0){{/if}}">&raquo;</a>
-        </li>
-        <!-- Última -->
-        <li class="page-item {{#unless ../hasNext}}disabled{{/unless}}">
-          <a class="page-link"
-            href="{{#if ../hasNext}}/?page={{../totalPages}}{{else}}javascript:void(0){{/if}}">&raquo;&raquo;</a>
-        </li>
-      </ul>
-    </nav>
+          <li class="page-item {{#unless ../hasNext}}disabled{{/unless}}">
+            <a class="page-link" href="{{#if ../hasNext}}/?page={{add ../currentPage 1}}{{else}}javascript:void(0){{/if}}">&raquo;</a>
+          </li>
+          <li class="page-item {{#unless ../hasNext}}disabled{{/unless}}">
+            <a class="page-link" href="{{#if ../hasNext}}/?page={{../totalPages}}{{else}}javascript:void(0){{/if}}">&raquo;&raquo;</a>
+          </li>
+        </ul>
+      </nav>
     {{/if}}
   </div>
 </div>

@@ -1,7 +1,7 @@
 // server.js (na raiz)
 import express from 'express';
 import { engine } from 'express-handlebars';
-import Handlebars from 'handlebars'; // ✅ IMPORTANTE: importe Handlebars
+import Handlebars from 'handlebars';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -16,10 +16,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Conectar ao MongoDB
-connectDB();
-
-// ✅ 1. REGISTRE OS HELPERS ANTES de configurar o engine
+// Helpers Handlebars
 Handlebars.registerHelper('isEqual', function(a, b) {
   return a === b;
 });
@@ -32,7 +29,10 @@ Handlebars.registerHelper('add', function(a, b) {
   return a + b;
 });
 
-// ✅ 2. AGORA configure o Handlebars, passando a instância com helpers
+// Conectar ao MongoDB
+connectDB();
+
+// Configurar Handlebars
 app.engine(
   'hbs',
   engine({
@@ -40,16 +40,74 @@ app.engine(
     defaultLayout: 'main',
     layoutsDir: path.join(__dirname, 'src', 'views', 'layouts'),
     partialsDir: path.join(__dirname, 'src', 'views', 'partials'),
-    handlebars: Handlebars, // ✅ PASSAR A INSTÂNCIA CONFIGURADA
+    handlebars: Handlebars,
   })
 );
 
 app.set('view engine', 'hbs');
 app.set('views', path.join(__dirname, 'src', 'views', 'pages'));
 
+// Middleware para formulários
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
 // Servir arquivos estáticos
 app.use(express.static(path.join(__dirname, 'public', 'assets')));
 
+// Rota: Nova Questão (formulário)
+app.get('/admin/questions/new', (req, res) => {
+  res.render('admin/new-question');
+});
+
+// Rota: Salvar Nova Questão
+app.post('/admin/questions', async (req, res) => {
+  try {
+    const {
+      question,
+      optionA,
+      optionB,
+      optionC,
+      optionD,
+      optionE,
+      correctAnswer,
+      explanation,
+      category = 'Geral',
+      difficulty = 'Médio',
+      tags = ''
+    } = req.body;
+
+    const options = [
+      { letter: 'A', text: optionA.trim() },
+      { letter: 'B', text: optionB.trim() },
+      { letter: 'C', text: optionC.trim() },
+      { letter: 'D', text: optionD.trim() },
+      { letter: 'E', text: optionE.trim() }
+    ];
+
+    const tagArray = tags
+      ? tags.split(',').map(tag => tag.trim().toLowerCase()).filter(tag => tag)
+      : [];
+
+    const newQuestion = new Question({
+      question: question.trim(),
+      options,
+      correctAnswer: correctAnswer.toUpperCase(),
+      explanation: explanation.trim(),
+      category: category.trim(),
+      difficulty,
+      tags: tagArray,
+      isActive: true
+    });
+
+    await newQuestion.save();
+    res.redirect('/?success=1');
+  } catch (err) {
+    console.error('Erro ao salvar questão:', err);
+    res.status(500).send('Erro ao salvar. Verifique os dados.');
+  }
+});
+
+// Rota Principal — com paginação funcional
 app.get('/', async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -59,7 +117,6 @@ app.get('/', async (req, res) => {
     const totalQuestions = await Question.countDocuments({ isActive: true });
     const totalPages = Math.ceil(totalQuestions / limit);
 
-    // Força redirecionamento se página inválida
     if (page < 1) return res.redirect('/?page=1');
     if (totalPages > 0 && page > totalPages) return res.redirect(`/?page=${totalPages}`);
 
@@ -67,36 +124,30 @@ app.get('/', async (req, res) => {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit)
-      .lean(); // ✅ Garante POJO para Handlebars
+      .lean();
 
-    // Gera array inteligente de páginas [1, '...', 4, 5, 6, '...', 10]
     const pages = [];
     const delta = 1;
-    const left = page - delta;
-    const right = page + delta;
+    const left = Math.max(2, page - delta);
+    const right = Math.min(totalPages - 1, page + delta);
 
-    // Primeira página sempre
     pages.push(1);
 
-    // "..." no início, se necessário
     if (left > 2) pages.push('...');
 
-    // Páginas ao redor da atual
-    for (let i = Math.max(2, left); i <= Math.min(right, totalPages - 1); i++) {
+    for (let i = left; i <= right; i++) {
       pages.push(i);
     }
 
-    // "..." no final, se necessário
     if (right < totalPages - 1) pages.push('...');
 
-    // Última página, se diferente da primeira
     if (totalPages > 1) pages.push(totalPages);
 
     res.render('home', {
       quiz: quizData,
       currentPage: page,
       totalPages,
-      pages, // Array com páginas para exibir
+      pages,
       hasPrev: page > 1,
       hasNext: page < totalPages
     });
